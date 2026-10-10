@@ -1,0 +1,12 @@
+{
+  "name": "uchout-blog",
+  "private": true,
+  "scripts": {
+    "build": "zola build && npm run og",
+    "og": "python3 scripts/generate-og.py",
+    "og:site": "python3 scripts/generate-og.py --site"
+  },
+  "devDependencies": {
+    "@takumi-rs/cli": "0.3.1"
+  }
+}
