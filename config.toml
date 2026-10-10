@@ -52,10 +52,12 @@ blog_section_path = "/posts"  # Main blog section, used by home page's recent po
 name = "uchouT"
 bio = "Just for fun."
 avatar = "img/self_small.jpg"
+og_image = "img/og-default.png"
+og_color_scheme = "dark"  # Generated OG covers: "dark" | "light"
 links = [
   { name = "GitHub", icon = "github", url = "https://github.com/uchouT" },
   { name = "Twitter/x", icon = "twitter-x", url = "https://x.com/0x_uchouT" },
-  { name = "Telegram", icon = "telegram", url = "https://t.me/uchouT" },
+  { name = "Telegram", icon = "telegram", url = "https://t.me/uchou_logs" },
   { name = "Email", icon = "email", url = "mailto:i@uchout.moe" },
 ]
 

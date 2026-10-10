@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <style>
+$font_css
+$site_css
+  </style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 1200px;
+      height: 630px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--main-font);
+    }
+    .card {
+      width: 1200px;
+      height: 630px;
+      padding: 64px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .name { font-size: 28px; line-height: 1.4; }
+    .site { font-size: 24px; color: var(--text-pale-color); }
+    .content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: ${title_size}px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .description {
+      margin: 18px 0 0;
+      font-size: 26px;
+      line-height: 1.45;
+      color: var(--text-pale-color);
+    }
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--primary-pale-color);
+      font-size: 24px;
+      line-height: 1.4;
+    }
+    .tags { color: var(--primary-color); }
+    .date { color: var(--text-pale-color); flex-shrink: 0; }
+    .site-cover .description {
+      margin-top: 24px;
+      font-size: 36px;
+    }
+    .site-cover .footer { padding-top: 0; }
+  </style>
+</head>
+<body class="$color_scheme">
+  <div class="card">
+    <div class="identity">
+      $avatar
+      <div>
+        <div class="name">$name</div>
+        <div class="site">$host</div>
+      </div>
+    </div>
+    <div class="content">
+      <h1>$title</h1>
+      $description
+    </div>
+    <div class="footer">
+      <div class="tags">$tags</div>
+      <div class="date">$date</div>
+    </div>
+  </div>
+</body>
+</html>

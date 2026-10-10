@@ -1,16 +1,54 @@
-on: push
 name: Build and deploy GH Pages
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blog-pages
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
     steps:
-      - name: checkout
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: build_and_deploy
+        with:
+          submodules: recursive
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Cache OG fonts and images
+        uses: actions/cache@v4
+        with:
+          path: .cache/og
+          key: ${{ runner.os }}-og-v1-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-og-v1-${{ hashFiles('package-lock.json') }}-
+      - name: Install Takumi
+        run: npm ci
+      - name: Build Zola
         uses: shalzz/zola-deploy-action@master
         env:
-          # Target branch
-          PAGES_BRANCH: gh-pages
-          # Provide personal access token
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_ONLY: 'true'
+          BUILD_THEMES: 'false'
+      - name: Generate OG covers
+        run: |
+          # The Zola Docker action creates files owned by root.
+          sudo chown -R "$(id -u):$(id -g)" public
+          npm run og
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: public
