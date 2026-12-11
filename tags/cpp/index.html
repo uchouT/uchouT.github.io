@@ -9,7 +9,8 @@ zh">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="cpp">
+  
+<meta name="description" content="cpp">
 <link rel="canonical" href="https://uchout.moe/tags/cpp/">
 <meta property="og:site_name" content="uchouT&#39;s Gensokyo">
 <meta property="og:type" content="website">
@@ -17,12 +18,13 @@ zh">
 <meta property="og:description" content="cpp">
 <meta property="og:url" content="https://uchout.moe/tags/cpp/">
 <meta property="og:locale" content="zh">
-<meta property="og:image" content="https://uchout.moe/img/self.jpg">
+<meta property="og:image" content="https://uchout.moe/img/og-default.png">
+
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="cpp">
 <meta name="twitter:description" content="cpp">
-<meta name="twitter:image" content="https://uchout.moe/img/self.jpg">
+<meta name="twitter:image" content="https://uchout.moe/img/og-default.png">
 
 
   <title>uchouT::cpp</title>
@@ -30,36 +32,33 @@ zh">
   <link rel="icon" type="image/png" sizes="16x16" href="https://uchout.moe/img/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="https://uchout.moe/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdmirror.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@wc1font/lxgw-wen-kai-screen/font.css">
+<!-- Maple Mono CN supplies CJK glyphs; Geist Mono takes priority for Latin. -->
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@chinese-fonts/maple-mono-cn@2.0.0/dist/MapleMono-CN-Regular/result.css">
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@chinese-fonts/maple-mono-cn@2.0.0/dist/MapleMono-CN-Bold/result.css">
 <style>
-  /* Crimson Text, declared here instead of via a google-fonts stylesheet so we
-     can apply size-adjust.
-
-     Crimson Text has a small x-height (0.427em) compared to LXGW WenKai's own
-     latin glyphs (0.508em), so latin text renders visibly smaller than the
-     chinese around it. 115% sits between matching x-height (119%) and matching
-     cap-height (112%). Tune it here; it does not affect the chinese font.
-
-     jsDelivr first, gstatic as a fallback if it ever fails to load. */
   @font-face {
-    font-family: 'Crimson Text';
+    font-family: 'Geist Mono';
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    size-adjust: 115%;
-    src: url(https://cdn.jsdmirror.com/npm/@fontsource/crimson-text@5/files/crimson-text-latin-400-normal.woff2) format('woff2'),
-         url(https://fonts.gstatic.com/s/crimsontext/v19/wlp2gwHKFkZgtmSR3NB0oRJfbwhT.woff2) format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    src: url(https://cdn.jsdmirror.com/npm/geist@1.2.0/dist/fonts/geist-mono/GeistMono-Regular.woff2) format('woff2'),
+         url(https://cdn.jsdelivr.net/npm/geist@1.2.0/dist/fonts/geist-mono/GeistMono-Regular.woff2) format('woff2');
   }
   @font-face {
-    font-family: 'Crimson Text';
+    font-family: 'Geist Mono';
     font-style: normal;
-    font-weight: 400;
+    font-weight: 500;
     font-display: swap;
-    size-adjust: 115%;
-    src: url(https://cdn.jsdmirror.com/npm/@fontsource/crimson-text@5/files/crimson-text-latin-ext-400-normal.woff2) format('woff2'),
-         url(https://fonts.gstatic.com/s/crimsontext/v19/wlp2gwHKFkZgtmSR3NB0oRJfYQhTM_I.woff2) format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    src: url(https://cdn.jsdmirror.com/npm/geist@1.2.0/dist/fonts/geist-mono/GeistMono-Medium.woff2) format('woff2'),
+         url(https://cdn.jsdelivr.net/npm/geist@1.2.0/dist/fonts/geist-mono/GeistMono-Medium.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://cdn.jsdmirror.com/npm/geist@1.2.0/dist/fonts/geist-mono/GeistMono-Bold.woff2) format('woff2'),
+         url(https://cdn.jsdelivr.net/npm/geist@1.2.0/dist/fonts/geist-mono/GeistMono-Bold.woff2) format('woff2');
   }
 </style>
 
@@ -103,8 +102,8 @@ zh">
 
   /* typography */
   body {
-    --main-font: "Crimson Text", "LXGW WenKai Screen", ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --code-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace, 'Liberation Mono';
+    --main-font: "Geist Mono", "Maple Mono CN", ui-monospace, system-ui, monospace, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --code-font: "Geist Mono", "Maple Mono CN", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace, 'Liberation Mono';
     --homepage-max-width: 768px;
     --main-max-width: 768px;
     --avatar-size: 60px;
