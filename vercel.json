@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "zola",
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build",
+  "installCommand": "dnf install -y python3.12 && npm ci",
+  "buildCommand": "curl -fsSL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-musl.tar.gz | tar -xz && ./zola --version && python3.12 --version && ./zola build && python3.12 scripts/generate-og.py",
   "outputDirectory": "public"
 }
