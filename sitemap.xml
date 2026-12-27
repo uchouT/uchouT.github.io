@@ -30,6 +30,10 @@
         <lastmod>2025-02-24</lastmod>
     </url>
     <url>
+        <loc>https://uchout.moe/posts/building-my-own-session-manager/</loc>
+        <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
         <loc>https://uchout.moe/posts/gsoc-2026-final/</loc>
         <lastmod>2026-08-21</lastmod>
     </url>
@@ -109,15 +113,27 @@
         <loc>https://uchout.moe/tags/rdp/</loc>
     </url>
     <url>
+        <loc>https://uchout.moe/tags/rex/</loc>
+    </url>
+    <url>
+        <loc>https://uchout.moe/tags/rmx/</loc>
+    </url>
+    <url>
         <loc>https://uchout.moe/tags/rust/</loc>
     </url>
     <url>
         <loc>https://uchout.moe/tags/software-design/</loc>
     </url>
     <url>
+        <loc>https://uchout.moe/tags/tmux/</loc>
+    </url>
+    <url>
         <loc>https://uchout.moe/tags/torrent/</loc>
     </url>
     <url>
         <loc>https://uchout.moe/tags/vtable/</loc>
+    </url>
+    <url>
+        <loc>https://uchout.moe/tags/zmx/</loc>
     </url>
 </urlset>

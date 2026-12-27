@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">
+	<title>uchouT&#39;s Gensokyo</title>
+	<subtitle>uchouT 的幻想乡</subtitle>
+	<link rel="self" type="application/atom+xml" href="https://uchout.moe/tags/rex/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://uchout.moe"/>
+  
+	<updated>2026-12-25T00:00:00+00:00</updated>
+	
+	<id>https://uchout.moe/tags/rex/feed.xml</id>
+	<entry xml:lang="zh">
+		<title>Building my own terminal session manager</title>
+		<published>2026-12-25T00:00:00+00:00</published>
+		<updated>2026-12-25T00:00:00+00:00</updated>
+		<link rel="alternate" type="text/html" href="https://uchout.moe/posts/building-my-own-session-manager/"/>
+		<id>https://uchout.moe/posts/building-my-own-session-manager/</id>
+    
+		<content type="html" xml:base="https://uchout.moe/posts/building-my-own-session-manager/">&lt;p&gt;I&#39;ve been building my own session manager, &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/uchouT/rmx&quot;&gt;rmx&lt;/a&gt;, with a few features that I
+love:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Pass through, never redraw.&lt;/strong&gt; What a program writes reaches your terminal
+as it was written, so that terminal emulators&#39; capabilities can be fully
+utilized. See also &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://bower.sh/you-might-not-need-tmux&quot;&gt;you might not need tmux&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Groups, the niri way.&lt;/strong&gt; Sessions of a group sit side by side, and groups are
+stacked. &lt;code&gt;h&lt;/code&gt;/&lt;code&gt;l&lt;/code&gt; move within a group, &lt;code&gt;j&lt;/code&gt;/&lt;code&gt;k&lt;/code&gt; between groups, like windows
+and workspaces in &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/YaLTeR/niri&quot;&gt;niri&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Composable picker.&lt;/strong&gt; rmx has a built-in hotkey to open a popup program, and
+no idea what that program is. It borrows the terminal and talks to rmx
+through the same CLI you use. Mine is a shell script around &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/junegunn/fzf&quot;&gt;fzf&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lightweight and blazing fast.&lt;/strong&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;It looks like this:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;rmx&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; attach&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; work&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;      #&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt; the last used session of the group, or a new one&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;rmx&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; attach&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; work:+&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;    #&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt; one more session in it&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;rmx&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; ls&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-tree&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;        #&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt; everything, by group&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;https://uchout.moe/posts/building-my-own-session-manager/picker.png&quot; alt=&quot;popup picker with fzf&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;why-not-tmux-rex&quot;&gt;Why not tmux, Rex...?&lt;a class=&quot;zola-anchor&quot; href=&quot;#why-not-tmux-rex&quot; aria-label=&quot;Anchor link for: why-not-tmux-rex&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Let me introduce my daily workflow first. I live in the terminal. I ssh from my
+local terminal emulator (&lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://sw.kovidgoyal.net/kitty/&quot;&gt;kitty&lt;/a&gt;) into a devel machine in my homelab and stay
+there all day, with several things going on at once.&lt;/p&gt;
+&lt;p&gt;I used to use tmux for session persistence and for juggling those things. It
+works pretty well most of the time, but something about it always felt
+uncomfortable. The author of &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/neurosnap/zmx&quot;&gt;zmx&lt;/a&gt; has the same concern, and explains it better
+than I can in &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://bower.sh/you-might-not-need-tmux&quot;&gt;you might not need tmux&lt;/a&gt;. I recommend reading it. It is also how
+I got to know zmx, and fell in love with it.&lt;/p&gt;
+&lt;p&gt;In short, tmux is a terminal inside your terminal. It reads what programs
+write, keeps a screen of its own, and draws that screen again for the real
+one. So a feature has to be supported twice before you can use it: once by your
+terminal emulator, once by tmux. Colors go wrong if &lt;code&gt;TERM&lt;/code&gt; is not set properly,
+scrollback is tmux&#39;s rather than your terminal&#39;s, and a new protocol, like
+kitty&#39;s graphics protocol, stops at tmux even if your terminal speaks it.&lt;/p&gt;
+&lt;p&gt;And what do we get in return? Windows and splits, mostly. The &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://zmx.sh/architecture&quot;&gt;philosophy&lt;/a&gt; of
+zmx puts it well:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;By using something like tmux you now have redundant functionality in your dev
+stack: a window manager for your os and a window manager for your terminal.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;I already have a window manager I love, so I&#39;m convinced.&lt;/p&gt;
+&lt;p&gt;What about &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://www.superlogical.com/rex&quot;&gt;Rex&lt;/a&gt;, the new terminal from the team behind Ghostty? From a
+developer&#39;s perspective, I think its architecture is almost the best answer to
+the problems it targets. Sessions live on a Rex server, native apps connect to
+it, and the two speak a protocol designed for multiplexing. Tabs, splits and
+rendering can then happen locally, in a real app, instead of being squeezed
+through escape codes. That is quite smart, and it avoids most of the drawbacks
+of terminal emulator + ssh + tmux.&lt;/p&gt;
+&lt;p&gt;But I&#39;m not sold on installing yet another terminal emulator. I want to reach my
+devel machine from whatever is at hand: my desktop, my laptop, my phone. With a
+Rex server, that means a Rex app on every one of them, and it would have to beat
+the best terminal emulator on each platform before I&#39;d switch. On my Linux
+desktop, I still prefer kitty.&lt;/p&gt;
+&lt;p&gt;Should Rex beat all the other terminal emulators in the future, I&#39;d be happy to
+see it. But that&#39;s almost impossible, because software is full of trade-offs,
+and no software can satisfy every user. I just want to trade the other way: any
+terminal on one end, plain ssh in between, and something small on the other end
+which only keeps sessions alive. Each tool does one thing and does it well, and
+together they solve the problem.&lt;/p&gt;
+&lt;p&gt;That something small is exactly what zmx is, and I&#39;ve used it every day since.&lt;/p&gt;
+&lt;h2 id=&quot;to-build-rmx&quot;&gt;To build rmx&lt;a class=&quot;zola-anchor&quot; href=&quot;#to-build-rmx&quot; aria-label=&quot;Anchor link for: to-build-rmx&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Personally, I&#39;m a big fan of &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/neurosnap/zmx&quot;&gt;zmx&lt;/a&gt;, and I followed its &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://zmx.sh/ssh&quot;&gt;ssh workflow&lt;/a&gt; guide to
+set up mine: one terminal window per session, each running its own ssh.&lt;/p&gt;
+&lt;p&gt;It works great with a few sessions. When there are many, getting from one to
+another becomes the inconvenient part. There are two ways to do it.&lt;/p&gt;
+&lt;p&gt;The first is to stay in one window. At a shell prompt, &lt;code&gt;zmx attach other&lt;/code&gt;
+switches to the other session directly. But most of the time I&#39;m not at a shell
+prompt, I&#39;m in an editor. Then I have to detach, recall the name of the session
+I want, and attach to it.&lt;/p&gt;
+&lt;p&gt;The second is to leave it to the local side, as the guide suggests, and it does
+that really well. In &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/YaLTeR/niri&quot;&gt;niri&lt;/a&gt; I can put the windows of a project side by side,
+and give each project a workspace. kitty can jump between its own
+&lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://sw.kovidgoyal.net/kitty/sessions/&quot;&gt;sessions&lt;/a&gt; with a couple of keystrokes, too. But then the
+arrangement lives on that one machine, while the sessions live on the server.
+When I move from my desktop to my laptop, all the sessions are still there, but
+which of them belong together, and which is next to which, is gone. I have to
+open the windows again, one by one.&lt;/p&gt;
+&lt;p&gt;So the arrangement should live where the sessions live. That is the idea rmx
+started from.&lt;/p&gt;
+&lt;h2 id=&quot;design-philosophy&quot;&gt;Design &amp;amp; Philosophy&lt;a class=&quot;zola-anchor&quot; href=&quot;#design-philosophy&quot; aria-label=&quot;Anchor link for: design-philosophy&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I kept what &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/neurosnap/zmx&quot;&gt;zmx&lt;/a&gt; gets right, and added some hotkeys that I missed, so that I
+can switch to other sessions without detaching first.&lt;/p&gt;
+&lt;h3 id=&quot;groups-the-niri-way&quot;&gt;Groups, the niri way&lt;a class=&quot;zola-anchor&quot; href=&quot;#groups-the-niri-way&quot; aria-label=&quot;Anchor link for: groups-the-niri-way&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;I didn&#39;t want to learn another layout, so I took the one I use all day. Sessions
+sit side by side in a group, and groups are stacked. After the prefix key, the
+vim keys move around:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─ group1:0 ───┐       ┌─ group1:1 ───┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ $ ssh devel  │       │ $ btop       │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└──────────────┘       └──────────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                              ↑&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                              │ k&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─ group2:0 ───┐       ╔═ group2:1 ═══╗       ┌─ group2:2 ───┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ $ git log    │ ← h ─ ║ $ nvim       ║ ─ l → │ $ cargo test │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└──────────────┘       ╚══════════════╝       └──────────────┘&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                              │ j&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                              ↓&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌─ group3:0 ───┐       ┌─ group3:1 ───┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ $ zola serve │       │ $ zsh        │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└──────────────┘       └──────────────┘&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;j&lt;/code&gt;/&lt;code&gt;k&lt;/code&gt; land on the session used last in that group. A group is just the
+sessions that share a name, so there is nothing to create or configure.&lt;/p&gt;
+&lt;h3 id=&quot;a-picker-rmx-knows-nothing-about&quot;&gt;A picker rmx knows nothing about&lt;a class=&quot;zola-anchor&quot; href=&quot;#a-picker-rmx-knows-nothing-about&quot; aria-label=&quot;Anchor link for: a-picker-rmx-knows-nothing-about&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;The picker in the screenshot is not part of rmx (though it ships in the repo as
+&lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/uchouT/rmx/blob/main/rmx-select&quot;&gt;rmx-select&lt;/a&gt;). Prefix + &lt;code&gt;s&lt;/code&gt; lends the terminal to whatever command is in
+&lt;code&gt;$RMX_POPUP&lt;/code&gt;, and takes it back when the command exits. So this is already a
+picker:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;export&lt;/span&gt;&lt;span&gt; RMX_POPUP&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;rmx attach &amp;quot;$(rmx ls | fzf | cut -f 1)&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Why not build one in? Because a picker is all about taste, and mine is not
+yours. It&#39;s just a script, so you can change it, or write your own.&lt;/p&gt;
+&lt;h3 id=&quot;no-config-file&quot;&gt;No config file&lt;a class=&quot;zola-anchor&quot; href=&quot;#no-config-file&quot; aria-label=&quot;Anchor link for: no-config-file&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;I want rmx to stay lightweight, and a config file is never just a file: it
+brings a format, a parser, and more options over time. rmx draws nothing and
+has no splits, so only the prefix key and the popup are left to configure. Two
+environment variables are enough for that.&lt;/p&gt;
+&lt;h3 id=&quot;not-for-agents&quot;&gt;Not for agents&lt;a class=&quot;zola-anchor&quot; href=&quot;#not-for-agents&quot; aria-label=&quot;Anchor link for: not-for-agents&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;A TTY is an interface for humans: what comes out of it is a picture for your
+eyes. How multiple agents work together, or which one is waiting for which, is
+not something a session manager should worry about.&lt;/p&gt;
+&lt;p&gt;Nor do they need it to. Today&#39;s models are smart enough to make good use of
+what the OS already offers, like pipes, files, sockets, exit codes, etc.
+Building one more layer for them into rmx would be gilding the lily.&lt;/p&gt;
+&lt;h2 id=&quot;architecture&quot;&gt;Architecture&lt;a class=&quot;zola-anchor&quot; href=&quot;#architecture&quot; aria-label=&quot;Anchor link for: architecture&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;With the help of AI, I quickly learned what is going on under the hood, like
+how a TTY/PTY works, what a terminal emulator does with escape codes, and how
+keys are encoded. Recommended reading: &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://www.linusakesson.net/programming/tty/&quot;&gt;The TTY demystified&lt;/a&gt;.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;kitty ── ssh ── rmx attach ──┐&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;kitty ── ssh ── rmx attach ──┤ rmx.sock&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                             │&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                        rmx daemon&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                        ├─ control thread    knows all groups and sessions&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                        ├─ session thread    master ══ slave ── nvim&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                        └─ session thread    master ══ slave ── cargo test&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;rmx has a single daemon for all sessions, mostly because of groups. One process
+knows them all, so there is nothing to keep in sync. It also saves memory.&lt;/p&gt;
+&lt;p&gt;Inside the daemon, each session has its own thread, which holds the master, the
+connections attached to it, and a &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://mitchellh.com/writing/libghostty-is-coming&quot;&gt;libghostty&lt;/a&gt; terminal that remembers the
+screen for the next attach. The control thread only finds or creates a session,
+and then hands the connection over to its thread. So sessions share nothing, no
+locks are needed, and a noisy build in one doesn&#39;t slow down the editor in
+another.&lt;/p&gt;
+&lt;p&gt;The code is split into several crates:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;rmx-proto&lt;/code&gt;: the protocol spoken over the unix domain socket.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;rmx-core&lt;/code&gt;: state machines without any I/O.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;rmx-vt&lt;/code&gt;: a thin wrapper around libghostty.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;rmx-daemon&lt;/code&gt;: the threads and PTYs above.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;rmx&lt;/code&gt;: the command itself, with the client, the hotkeys and the popup.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;More about the &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/uchouT/rmx/blob/main/ARCHITECTURE.md&quot;&gt;architecture&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;my-workflow&quot;&gt;My workflow&lt;a class=&quot;zola-anchor&quot; href=&quot;#my-workflow&quot; aria-label=&quot;Anchor link for: my-workflow&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;zmx&#39;s &lt;a rel=&quot;noopener nofollow noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://zmx.sh/ssh&quot;&gt;ssh workflow&lt;/a&gt; works for rmx as it is, just with &lt;code&gt;rmx attach&lt;/code&gt; instead of
+&lt;code&gt;zmx attach&lt;/code&gt;. In &lt;code&gt;~/.ssh/config&lt;/code&gt; on my local machine:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Host d.*&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    Hostname 10.10.10.19&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    RemoteCommand rmx attach %k&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    RequestTTY yes&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ControlMaster auto&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ControlPath ~/.ssh/sockets/%r@%h-%p&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ControlPersist yes&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;And the picker, in &lt;code&gt;~/.zshenv&lt;/code&gt; on the devel machine:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;export&lt;/span&gt;&lt;span&gt; RMX_POPUP&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;=&lt;/span&gt;&lt;span&gt;rmx-select&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then &lt;code&gt;ssh d.blog&lt;/code&gt; takes me right into the group &lt;code&gt;d.blog&lt;/code&gt;, at the session I used
+last. From there I work across a few groups, with the prefix key and the picker,
+and rarely need to leave that window.&lt;/p&gt;
+&lt;p&gt;When I do want a split, I let niri do it. Open another terminal next to this
+one, and &lt;code&gt;ssh d.blog:+&lt;/code&gt; for a new session in the same group.&lt;/p&gt;
+&lt;p&gt;That&#39;s it. I&#39;ll write more detailed docs in the future.&lt;/p&gt;
+</content>
+	</entry>
+</feed>

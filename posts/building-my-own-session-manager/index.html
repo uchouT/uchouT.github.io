@@ -1,0 +1,542 @@
+
+<!DOCTYPE html>
+
+<html lang="zh">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  
+    
+  
+<meta name="description" content="I already have a terminal and a window manager I love, so I don&#39;t need tmux to
+be another one of each. Building rmx: persistent sessions, in groups, never
+redrawn.">
+<link rel="canonical" href="https://uchout.moe/posts/building-my-own-session-manager/">
+<meta property="og:site_name" content="uchouT&#39;s Gensokyo">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building my own terminal session manager">
+<meta property="og:description" content="I already have a terminal and a window manager I love, so I don&#39;t need tmux to
+be another one of each. Building rmx: persistent sessions, in groups, never
+redrawn.">
+<meta property="og:url" content="https://uchout.moe/posts/building-my-own-session-manager/">
+<meta property="og:locale" content="zh">
+<meta property="og:image" content="https://uchout.moe/posts/building-my-own-session-manager/og.png" data-takumi="true">
+
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Building my own terminal session manager">
+
+
+<meta property="article:published_time" content="2026-12-25">
+
+<meta property="article:tag" content="rmx">
+<meta property="article:tag" content="rust">
+<meta property="article:tag" content="tmux">
+<meta property="article:tag" content="rex">
+<meta property="article:tag" content="zmx">
+
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building my own terminal session manager">
+<meta name="twitter:description" content="I already have a terminal and a window manager I love, so I don&#39;t need tmux to
+be another one of each. Building rmx: persistent sessions, in groups, never
+redrawn.">
+<meta name="twitter:image" content="https://uchout.moe/posts/building-my-own-session-manager/og.png">
+
+
+  <title>Building my own terminal session manager</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="https://uchout.moe/img/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://uchout.moe/img/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://uchout.moe/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdmirror.com" crossorigin>
+<!-- LXGW WenKai Mono v1.530 supplies CJK glyphs in Unicode subsets; Geist Mono takes priority for Latin. -->
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/rune-ui-font@0.2.1/lxgw-wenkai-mono.css">
+<style>
+  @font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://cdn.jsdmirror.com/npm/geist@1.10.0/dist/fonts/geist-mono/GeistMono-Regular.woff2) format('woff2'),
+         url(https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-mono/GeistMono-Regular.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(https://cdn.jsdmirror.com/npm/geist@1.10.0/dist/fonts/geist-mono/GeistMono-Medium.woff2) format('woff2'),
+         url(https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-mono/GeistMono-Medium.woff2) format('woff2');
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://cdn.jsdmirror.com/npm/geist@1.10.0/dist/fonts/geist-mono/GeistMono-Bold.woff2) format('woff2'),
+         url(https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-mono/GeistMono-Bold.woff2) format('woff2');
+  }
+</style>
+
+  <style>
+
+  /* light mode colors */
+  body {
+    --primary-color: #5871a2;
+    --primary-pale-color: #5871a233;
+    --primary-decoration-color: #5871a210;
+    --bg-color: #ffffff;
+    --text-color: #2f3030;
+    --text-pale-color: #767676;
+    --text-decoration-color: #a9a9a9;
+    --highlight-mark-color: #5f75b020;
+
+    --callout-note-color: #5871a2;
+    --callout-tip-color: #268556;
+    --callout-important-color: #885fc9;
+    --callout-warning-color: #ab6632;
+    --callout-caution-color: #c64e4e;
+  }
+
+  /* dark mode colors */
+  body.dark {
+    --primary-color: #6f8fd1;
+    --primary-pale-color: #6f8fd166;
+    --primary-decoration-color: #6f8fd112;
+    --bg-color: #1c1c1c;
+    --text-color: #c1c1c1;
+    --text-pale-color: #848484;
+    --text-decoration-color: #5f5f5f;
+    --highlight-mark-color: #8296cb3b;
+
+    --callout-note-color: #6f8fd1;
+    --callout-tip-color: #47976f;
+    --callout-important-color: #9776cd;
+    --callout-warning-color: #ad7a52;
+    --callout-caution-color: #d06161;
+  }
+
+  /* typography */
+  body {
+    --main-font: "Geist Mono", "LXGW WenKai Mono", ui-monospace, system-ui, monospace, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --code-font: "Geist Mono", "LXGW WenKai Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace, 'Liberation Mono';
+    --homepage-max-width: 768px;
+    --main-max-width: 768px;
+    --avatar-size: 60px;
+    --font-size: 1.1em;
+    --line-height: 1.75;
+    --img-border-radius: 0px;
+    --detail-border-radius: 0px;
+    --dark-mode-img-brightness: 0.75;
+    --dark-mode-chart-brightness: 0.75;
+    --inline-code-border-radius: 2px;
+    --inline-code-bg-color: var(--primary-decoration-color);
+    --block-code-border-radius: 0px;
+    --block-code-border-color: var(--primary-color);
+    --detail-border-color: var(--primary-color);
+  }
+
+  /* smaller font on mobile (desktop is 1.1em, set above) */
+  @media (max-width: 768px) {
+    body {
+      --font-size: 1em;
+    }
+  }
+
+  /* footer rss button, icon instead of text */
+  body footer .right #rss-btn {
+    padding: 4px;
+    line-height: 0;
+  }
+  body footer .right #rss-btn svg {
+    scale: 0.7;
+  }
+
+</style>
+
+  <link rel="stylesheet" href="https://uchout.moe/main.css">
+  
+
+
+<link id="hl" rel="stylesheet" type="text/css" href="/giallo-light.css" />
+
+
+
+
+
+
+  
+</head>
+
+<body class="post">
+  
+  <script>
+    const theme = sessionStorage.getItem('theme');
+    const match = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if ((theme && theme == 'dark') || (!theme && match)) {
+      document.body.classList.add('dark');
+      const hl = document.querySelector('link#hl');
+      if (hl) hl.href = 'https://uchout.moe/giallo-dark.css';
+    }
+  </script>
+  
+  
+<div id="wrapper">
+  <div id="blank"></div>
+  <aside>
+    
+    
+    <nav>
+      <ul>
+        
+        <li>
+          <a class="h2" href="#why-not-tmux-rex">Why not tmux, Rex...?</a>
+          
+        </li>
+        
+        <li>
+          <a class="h2" href="#to-build-rmx">To build rmx</a>
+          
+        </li>
+        
+        <li>
+          <a class="h2" href="#design-philosophy">Design &amp; Philosophy</a>
+          
+          <ul>
+            
+            <li>
+              <a class="h3" href="#groups-the-niri-way">Groups, the niri way</a>
+            </li>
+            
+            <li>
+              <a class="h3" href="#a-picker-rmx-knows-nothing-about">A picker rmx knows nothing about</a>
+            </li>
+            
+            <li>
+              <a class="h3" href="#no-config-file">No config file</a>
+            </li>
+            
+            <li>
+              <a class="h3" href="#not-for-agents">Not for agents</a>
+            </li>
+            
+          </ul>
+          
+        </li>
+        
+        <li>
+          <a class="h2" href="#architecture">Architecture</a>
+          
+        </li>
+        
+        <li>
+          <a class="h2" href="#my-workflow">My workflow</a>
+          
+        </li>
+        
+      </ul>
+    </nav>
+    
+    
+    <button id="back-to-top" aria-label="back to top">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-up"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+
+    </button>
+    
+  </aside>
+  <main>
+    
+<header>
+  <nav>
+    <a id="back-link" href="https://uchout.moe/posts">← Return</a>
+  </nav>
+</header>
+
+
+    <div>
+      
+      
+      
+      
+      <div id="copy-cfg" style="display: none;" data-copy-icon="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot;&gt;&lt;path d=&quot;M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z&quot; fill=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+" data-check-icon="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot;&gt;&lt;path d=&quot;M10.0007 15.1709L19.1931 5.97852L20.6073 7.39273L10.0007 17.9993L3.63672 11.6354L5.05093 10.2212L10.0007 15.1709Z&quot; fill=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+"></div>
+      
+      <article class="prose">
+        <h1>Building my own terminal session manager</h1>
+        
+        <div id="post-info">
+          <div id="date">
+            <span id="publish">Dec 25, 2026</span>
+            </div>
+
+          
+          <div id="tags">
+            <a class="instant" href="https://uchout.moe/tags/rmx/"><span>#</span>rmx</a><a class="instant" href="https://uchout.moe/tags/rust/"><span>#</span>rust</a><a class="instant" href="https://uchout.moe/tags/tmux/"><span>#</span>tmux</a><a class="instant" href="https://uchout.moe/tags/rex/"><span>#</span>rex</a><a class="instant" href="https://uchout.moe/tags/zmx/"><span>#</span>zmx</a>
+          </div>
+          
+        </div>
+
+        
+        
+
+        
+
+        <p>I've been building my own session manager, <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/uchouT/rmx">rmx</a>, with a few features that I
+love:</p>
+<ul>
+<li><strong>Pass through, never redraw.</strong> What a program writes reaches your terminal
+as it was written, so that terminal emulators' capabilities can be fully
+utilized. See also <a rel="noopener nofollow noreferrer external" target="_blank" href="https://bower.sh/you-might-not-need-tmux">you might not need tmux</a>.</li>
+<li><strong>Groups, the niri way.</strong> Sessions of a group sit side by side, and groups are
+stacked. <code>h</code>/<code>l</code> move within a group, <code>j</code>/<code>k</code> between groups, like windows
+and workspaces in <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/YaLTeR/niri">niri</a>.</li>
+<li><strong>Composable picker.</strong> rmx has a built-in hotkey to open a popup program, and
+no idea what that program is. It borrows the terminal and talks to rmx
+through the same CLI you use. Mine is a shell script around <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/junegunn/fzf">fzf</a>.</li>
+<li><strong>Lightweight and blazing fast.</strong></li>
+</ul>
+<p>It looks like this:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">rmx</span><span class="z-l-5 z-d-7"> attach</span><span class="z-l-5 z-d-7"> work</span><span class="z-l-8 z-l-i z-d-4 z-d-i">      #</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> the last used session of the group, or a new one</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">rmx</span><span class="z-l-5 z-d-7"> attach</span><span class="z-l-5 z-d-7"> work:+</span><span class="z-l-8 z-l-i z-d-4 z-d-i">    #</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> one more session in it</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">rmx</span><span class="z-l-5 z-d-7"> ls</span><span class="z-l-5 z-d-7"> -</span><span class="z-l-5 z-d-7">-tree</span><span class="z-l-8 z-l-i z-d-4 z-d-i">        #</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> everything, by group</span></span></code></pre>
+<figure><img src="https://uchout.moe/posts/building-my-own-session-manager/picker.png" alt=""><figcaption>popup picker with fzf</figcaption></figure>
+<h2 id="why-not-tmux-rex">Why not tmux, Rex...?<a class="zola-anchor" href="#why-not-tmux-rex" aria-label="Anchor link for: why-not-tmux-rex" style="visibility: hidden;"></a>
+</h2>
+<p>Let me introduce my daily workflow first. I live in the terminal. I ssh from my
+local terminal emulator (<a rel="noopener nofollow noreferrer external" target="_blank" href="https://sw.kovidgoyal.net/kitty/">kitty</a>) into a devel machine in my homelab and stay
+there all day, with several things going on at once.</p>
+<p>I used to use tmux for session persistence and for juggling those things. It
+works pretty well most of the time, but something about it always felt
+uncomfortable. The author of <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/neurosnap/zmx">zmx</a> has the same concern, and explains it better
+than I can in <a rel="noopener nofollow noreferrer external" target="_blank" href="https://bower.sh/you-might-not-need-tmux">you might not need tmux</a>. I recommend reading it. It is also how
+I got to know zmx, and fell in love with it.</p>
+<p>In short, tmux is a terminal inside your terminal. It reads what programs
+write, keeps a screen of its own, and draws that screen again for the real
+one. So a feature has to be supported twice before you can use it: once by your
+terminal emulator, once by tmux. Colors go wrong if <code>TERM</code> is not set properly,
+scrollback is tmux's rather than your terminal's, and a new protocol, like
+kitty's graphics protocol, stops at tmux even if your terminal speaks it.</p>
+<p>And what do we get in return? Windows and splits, mostly. The <a rel="noopener nofollow noreferrer external" target="_blank" href="https://zmx.sh/architecture">philosophy</a> of
+zmx puts it well:</p>
+<blockquote>
+<p>By using something like tmux you now have redundant functionality in your dev
+stack: a window manager for your os and a window manager for your terminal.</p>
+</blockquote>
+<p>I already have a window manager I love, so I'm convinced.</p>
+<p>What about <a rel="noopener nofollow noreferrer external" target="_blank" href="https://www.superlogical.com/rex">Rex</a>, the new terminal from the team behind Ghostty? From a
+developer's perspective, I think its architecture is almost the best answer to
+the problems it targets. Sessions live on a Rex server, native apps connect to
+it, and the two speak a protocol designed for multiplexing. Tabs, splits and
+rendering can then happen locally, in a real app, instead of being squeezed
+through escape codes. That is quite smart, and it avoids most of the drawbacks
+of terminal emulator + ssh + tmux.</p>
+<p>But I'm not sold on installing yet another terminal emulator. I want to reach my
+devel machine from whatever is at hand: my desktop, my laptop, my phone. With a
+Rex server, that means a Rex app on every one of them, and it would have to beat
+the best terminal emulator on each platform before I'd switch. On my Linux
+desktop, I still prefer kitty.</p>
+<p>Should Rex beat all the other terminal emulators in the future, I'd be happy to
+see it. But that's almost impossible, because software is full of trade-offs,
+and no software can satisfy every user. I just want to trade the other way: any
+terminal on one end, plain ssh in between, and something small on the other end
+which only keeps sessions alive. Each tool does one thing and does it well, and
+together they solve the problem.</p>
+<p>That something small is exactly what zmx is, and I've used it every day since.</p>
+<h2 id="to-build-rmx">To build rmx<a class="zola-anchor" href="#to-build-rmx" aria-label="Anchor link for: to-build-rmx" style="visibility: hidden;"></a>
+</h2>
+<p>Personally, I'm a big fan of <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/neurosnap/zmx">zmx</a>, and I followed its <a rel="noopener nofollow noreferrer external" target="_blank" href="https://zmx.sh/ssh">ssh workflow</a> guide to
+set up mine: one terminal window per session, each running its own ssh.</p>
+<p>It works great with a few sessions. When there are many, getting from one to
+another becomes the inconvenient part. There are two ways to do it.</p>
+<p>The first is to stay in one window. At a shell prompt, <code>zmx attach other</code>
+switches to the other session directly. But most of the time I'm not at a shell
+prompt, I'm in an editor. Then I have to detach, recall the name of the session
+I want, and attach to it.</p>
+<p>The second is to leave it to the local side, as the guide suggests, and it does
+that really well. In <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/YaLTeR/niri">niri</a> I can put the windows of a project side by side,
+and give each project a workspace. kitty can jump between its own
+<a rel="noopener nofollow noreferrer external" target="_blank" href="https://sw.kovidgoyal.net/kitty/sessions/">sessions</a> with a couple of keystrokes, too. But then the
+arrangement lives on that one machine, while the sessions live on the server.
+When I move from my desktop to my laptop, all the sessions are still there, but
+which of them belong together, and which is next to which, is gone. I have to
+open the windows again, one by one.</p>
+<p>So the arrangement should live where the sessions live. That is the idea rmx
+started from.</p>
+<h2 id="design-philosophy">Design &amp; Philosophy<a class="zola-anchor" href="#design-philosophy" aria-label="Anchor link for: design-philosophy" style="visibility: hidden;"></a>
+</h2>
+<p>I kept what <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/neurosnap/zmx">zmx</a> gets right, and added some hotkeys that I missed, so that I
+can switch to other sessions without detaching first.</p>
+<h3 id="groups-the-niri-way">Groups, the niri way<a class="zola-anchor" href="#groups-the-niri-way" aria-label="Anchor link for: groups-the-niri-way" style="visibility: hidden;"></a>
+</h3>
+<p>I didn't want to learn another layout, so I took the one I use all day. Sessions
+sit side by side in a group, and groups are stacked. After the prefix key, the
+vim keys move around:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>┌─ group1:0 ───┐       ┌─ group1:1 ───┐</span></span>
+<span class="giallo-l"><span>│ $ ssh devel  │       │ $ btop       │</span></span>
+<span class="giallo-l"><span>└──────────────┘       └──────────────┘</span></span>
+<span class="giallo-l"><span>                              ↑</span></span>
+<span class="giallo-l"><span>                              │ k</span></span>
+<span class="giallo-l"><span>┌─ group2:0 ───┐       ╔═ group2:1 ═══╗       ┌─ group2:2 ───┐</span></span>
+<span class="giallo-l"><span>│ $ git log    │ ← h ─ ║ $ nvim       ║ ─ l → │ $ cargo test │</span></span>
+<span class="giallo-l"><span>└──────────────┘       ╚══════════════╝       └──────────────┘</span></span>
+<span class="giallo-l"><span>                              │ j</span></span>
+<span class="giallo-l"><span>                              ↓</span></span>
+<span class="giallo-l"><span>┌─ group3:0 ───┐       ┌─ group3:1 ───┐</span></span>
+<span class="giallo-l"><span>│ $ zola serve │       │ $ zsh        │</span></span>
+<span class="giallo-l"><span>└──────────────┘       └──────────────┘</span></span></code></pre>
+<p><code>j</code>/<code>k</code> land on the session used last in that group. A group is just the
+sessions that share a name, so there is nothing to create or configure.</p>
+<h3 id="a-picker-rmx-knows-nothing-about">A picker rmx knows nothing about<a class="zola-anchor" href="#a-picker-rmx-knows-nothing-about" aria-label="Anchor link for: a-picker-rmx-knows-nothing-about" style="visibility: hidden;"></a>
+</h3>
+<p>The picker in the screenshot is not part of rmx (though it ships in the repo as
+<a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/uchouT/rmx/blob/main/rmx-select">rmx-select</a>). Prefix + <code>s</code> lends the terminal to whatever command is in
+<code>$RMX_POPUP</code>, and takes it back when the command exits. So this is already a
+picker:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-9 z-d-9">export</span><span> RMX_POPUP</span><span class="z-l-2 z-d-5">=</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-5 z-d-7">rmx attach &quot;$(rmx ls | fzf | cut -f 1)&quot;</span><span class="z-l-5 z-d-7">&#39;</span></span></code></pre>
+<p>Why not build one in? Because a picker is all about taste, and mine is not
+yours. It's just a script, so you can change it, or write your own.</p>
+<h3 id="no-config-file">No config file<a class="zola-anchor" href="#no-config-file" aria-label="Anchor link for: no-config-file" style="visibility: hidden;"></a>
+</h3>
+<p>I want rmx to stay lightweight, and a config file is never just a file: it
+brings a format, a parser, and more options over time. rmx draws nothing and
+has no splits, so only the prefix key and the popup are left to configure. Two
+environment variables are enough for that.</p>
+<h3 id="not-for-agents">Not for agents<a class="zola-anchor" href="#not-for-agents" aria-label="Anchor link for: not-for-agents" style="visibility: hidden;"></a>
+</h3>
+<p>A TTY is an interface for humans: what comes out of it is a picture for your
+eyes. How multiple agents work together, or which one is waiting for which, is
+not something a session manager should worry about.</p>
+<p>Nor do they need it to. Today's models are smart enough to make good use of
+what the OS already offers, like pipes, files, sockets, exit codes, etc.
+Building one more layer for them into rmx would be gilding the lily.</p>
+<h2 id="architecture">Architecture<a class="zola-anchor" href="#architecture" aria-label="Anchor link for: architecture" style="visibility: hidden;"></a>
+</h2>
+<p>With the help of AI, I quickly learned what is going on under the hood, like
+how a TTY/PTY works, what a terminal emulator does with escape codes, and how
+keys are encoded. Recommended reading: <a rel="noopener nofollow noreferrer external" target="_blank" href="https://www.linusakesson.net/programming/tty/">The TTY demystified</a>.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>kitty ── ssh ── rmx attach ──┐</span></span>
+<span class="giallo-l"><span>kitty ── ssh ── rmx attach ──┤ rmx.sock</span></span>
+<span class="giallo-l"><span>                             │</span></span>
+<span class="giallo-l"><span>                        rmx daemon</span></span>
+<span class="giallo-l"><span>                        ├─ control thread    knows all groups and sessions</span></span>
+<span class="giallo-l"><span>                        ├─ session thread    master ══ slave ── nvim</span></span>
+<span class="giallo-l"><span>                        └─ session thread    master ══ slave ── cargo test</span></span></code></pre>
+<p>rmx has a single daemon for all sessions, mostly because of groups. One process
+knows them all, so there is nothing to keep in sync. It also saves memory.</p>
+<p>Inside the daemon, each session has its own thread, which holds the master, the
+connections attached to it, and a <a rel="noopener nofollow noreferrer external" target="_blank" href="https://mitchellh.com/writing/libghostty-is-coming">libghostty</a> terminal that remembers the
+screen for the next attach. The control thread only finds or creates a session,
+and then hands the connection over to its thread. So sessions share nothing, no
+locks are needed, and a noisy build in one doesn't slow down the editor in
+another.</p>
+<p>The code is split into several crates:</p>
+<ul>
+<li><code>rmx-proto</code>: the protocol spoken over the unix domain socket.</li>
+<li><code>rmx-core</code>: state machines without any I/O.</li>
+<li><code>rmx-vt</code>: a thin wrapper around libghostty.</li>
+<li><code>rmx-daemon</code>: the threads and PTYs above.</li>
+<li><code>rmx</code>: the command itself, with the client, the hotkeys and the popup.</li>
+</ul>
+<p>More about the <a rel="noopener nofollow noreferrer external" target="_blank" href="https://github.com/uchouT/rmx/blob/main/ARCHITECTURE.md">architecture</a>.</p>
+<h2 id="my-workflow">My workflow<a class="zola-anchor" href="#my-workflow" aria-label="Anchor link for: my-workflow" style="visibility: hidden;"></a>
+</h2>
+<p>zmx's <a rel="noopener nofollow noreferrer external" target="_blank" href="https://zmx.sh/ssh">ssh workflow</a> works for rmx as it is, just with <code>rmx attach</code> instead of
+<code>zmx attach</code>. In <code>~/.ssh/config</code> on my local machine:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>Host d.*</span></span>
+<span class="giallo-l"><span>    Hostname 10.10.10.19</span></span>
+<span class="giallo-l"><span>    RemoteCommand rmx attach %k</span></span>
+<span class="giallo-l"><span>    RequestTTY yes</span></span>
+<span class="giallo-l"><span>    ControlMaster auto</span></span>
+<span class="giallo-l"><span>    ControlPath ~/.ssh/sockets/%r@%h-%p</span></span>
+<span class="giallo-l"><span>    ControlPersist yes</span></span></code></pre>
+<p>And the picker, in <code>~/.zshenv</code> on the devel machine:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-9 z-d-9">export</span><span> RMX_POPUP</span><span class="z-l-2 z-d-5">=</span><span>rmx-select</span></span></code></pre>
+<p>Then <code>ssh d.blog</code> takes me right into the group <code>d.blog</code>, at the session I used
+last. From there I work across a few groups, with the prefix key and the picker,
+and rarely need to leave that window.</p>
+<p>When I do want a split, I let niri do it. Open another terminal next to this
+one, and <code>ssh d.blog:+</code> for a new session in the same group.</p>
+<p>That's it. I'll write more detailed docs in the future.</p>
+
+      </article>
+
+      
+      
+
+      
+      
+    </div>
+
+    
+
+  
+  
+
+<footer>
+  <div class="left">
+    <div class="copyright">
+      © uchouT
+      
+      <span>|</span>
+      Built with <a href="https://www.getzola.org" rel="noreferrer" target="_blank">zola</a> and <a href="https://github.com/isunjn/serene" rel="noreferrer" target="_blank">serene</a>
+      
+      <span>|</span>
+      <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noreferrer" target="_blank">CC BY 4.0</a>
+    </div>
+  </div>
+
+  <div class="right">
+    
+    
+    <a id="rss-btn" href="https://uchout.moe/posts/feed.xml" aria-label="RSS" title="RSS"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"><path d="M3 3C12.9411 3 21 11.0589 21 21H18C18 12.7157 11.2843 6 3 6V3ZM3 10C9.07513 10 14 14.9249 14 21H11C11 16.5817 7.41828 13 3 13V10ZM3 17C5.20914 17 7 18.7909 7 21H3V17Z" fill="currentColor"></path></svg>
+</a>
+    
+
+    
+    
+    
+    <button id="theme-toggle" aria-label="theme switch">
+      <span class="moon-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"><path d="M10 7C10 10.866 13.134 14 17 14C18.9584 14 20.729 13.1957 21.9995 11.8995C22 11.933 22 11.9665 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C12.0335 2 12.067 2 12.1005 2.00049C10.8043 3.27098 10 5.04157 10 7ZM4 12C4 16.4183 7.58172 20 12 20C15.0583 20 17.7158 18.2839 19.062 15.7621C18.3945 15.9187 17.7035 16 17 16C12.0294 16 8 11.9706 8 7C8 6.29648 8.08133 5.60547 8.2379 4.938C5.71611 6.28423 4 8.9417 4 12Z" fill="currentColor"></path></svg>
+</span>
+      <span class="sun-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"><path d="M12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18ZM12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16ZM11 1H13V4H11V1ZM11 20H13V23H11V20ZM3.51472 4.92893L4.92893 3.51472L7.05025 5.63604L5.63604 7.05025L3.51472 4.92893ZM16.9497 18.364L18.364 16.9497L20.4853 19.0711L19.0711 20.4853L16.9497 18.364ZM19.0711 3.51472L20.4853 4.92893L18.364 7.05025L16.9497 5.63604L19.0711 3.51472ZM5.63604 16.9497L7.05025 18.364L4.92893 20.4853L3.51472 19.0711L5.63604 16.9497ZM23 11V13H20V11H23ZM4 11V13H1V11H4Z" fill="currentColor"></path></svg>
+</span>
+    </button>
+    
+  </div>
+</footer>
+
+
+
+<dialog id="rss-mask">
+  <div>
+    <a href="https://uchout.moe/posts/feed.xml">https://uchout.moe/posts/feed.xml</a>
+    
+    
+    <button autofocus aria-label="copy" data-link="https://uchout.moe/posts/feed.xml" data-copy-icon="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot;&gt;&lt;path d=&quot;M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z&quot; fill=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+" data-check-icon="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot;&gt;&lt;path d=&quot;M10.0007 15.1709L19.1931 5.97852L20.6073 7.39273L10.0007 17.9993L3.63672 11.6354L5.05093 10.2212L10.0007 15.1709Z&quot; fill=&quot;currentColor&quot;&gt;&lt;/path&gt;&lt;/svg&gt;
+" >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" fill="currentColor"></path></svg>
+
+    </button>
+  </div>
+</dialog>
+
+
+  </main>
+</div>
+
+
+  
+<script src="/js/lightense.min.js"></script>
+
+
+
+  <script src="https://uchout.moe/js/main.js"></script>
+</body>
+
+</html>
