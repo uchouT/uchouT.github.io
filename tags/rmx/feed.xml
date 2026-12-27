@@ -135,11 +135,12 @@ yours. It&#39;s just a script, so you can change it, or write your own.&lt;/p&gt
 brings a format, a parser, and more options over time. rmx draws nothing and
 has no splits, so only the prefix key and the popup are left to configure. Two
 environment variables are enough for that.&lt;/p&gt;
-&lt;h3 id=&quot;not-for-agents&quot;&gt;Not for agents&lt;a class=&quot;zola-anchor&quot; href=&quot;#not-for-agents&quot; aria-label=&quot;Anchor link for: not-for-agents&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
+&lt;h3 id=&quot;nothing-special-for-agents&quot;&gt;Nothing special for agents&lt;a class=&quot;zola-anchor&quot; href=&quot;#nothing-special-for-agents&quot; aria-label=&quot;Anchor link for: nothing-special-for-agents&quot; style=&quot;visibility: hidden;&quot;&gt;&lt;/a&gt;
 &lt;/h3&gt;
-&lt;p&gt;A TTY is an interface for humans: what comes out of it is a picture for your
-eyes. How multiple agents work together, or which one is waiting for which, is
-not something a session manager should worry about.&lt;/p&gt;
+&lt;p&gt;TTYs were designed for humans. Agents have interfaces that suit them better.
+They can still type into a session with &lt;code&gt;rmx send&lt;/code&gt; and read it with &lt;code&gt;rmx history&lt;/code&gt;, like any script, but that&#39;s as far as rmx goes. How multiple agents
+work together, or which one is waiting for which, is not something a session
+manager should worry about.&lt;/p&gt;
 &lt;p&gt;Nor do they need it to. Today&#39;s models are smart enough to make good use of
 what the OS already offers, like pipes, files, sockets, exit codes, etc.
 Building one more layer for them into rmx would be gilding the lily.&lt;/p&gt;

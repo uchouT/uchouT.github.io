@@ -246,7 +246,7 @@ redrawn.">
             </li>
             
             <li>
-              <a class="h3" href="#not-for-agents">Not for agents</a>
+              <a class="h3" href="#nothing-special-for-agents">Nothing special for agents</a>
             </li>
             
           </ul>
@@ -432,11 +432,12 @@ yours. It's just a script, so you can change it, or write your own.</p>
 brings a format, a parser, and more options over time. rmx draws nothing and
 has no splits, so only the prefix key and the popup are left to configure. Two
 environment variables are enough for that.</p>
-<h3 id="not-for-agents">Not for agents<a class="zola-anchor" href="#not-for-agents" aria-label="Anchor link for: not-for-agents" style="visibility: hidden;"></a>
+<h3 id="nothing-special-for-agents">Nothing special for agents<a class="zola-anchor" href="#nothing-special-for-agents" aria-label="Anchor link for: nothing-special-for-agents" style="visibility: hidden;"></a>
 </h3>
-<p>A TTY is an interface for humans: what comes out of it is a picture for your
-eyes. How multiple agents work together, or which one is waiting for which, is
-not something a session manager should worry about.</p>
+<p>TTYs were designed for humans. Agents have interfaces that suit them better.
+They can still type into a session with <code>rmx send</code> and read it with <code>rmx history</code>, like any script, but that's as far as rmx goes. How multiple agents
+work together, or which one is waiting for which, is not something a session
+manager should worry about.</p>
 <p>Nor do they need it to. Today's models are smart enough to make good use of
 what the OS already offers, like pipes, files, sockets, exit codes, etc.
 Building one more layer for them into rmx would be gilding the lily.</p>
